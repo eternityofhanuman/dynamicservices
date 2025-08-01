@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - Dynamic Services</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Tailwind CSS Modern Theme -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              DEFAULT: '#2563eb',
+              hover: '#1d4ed8'
+            },
+            secondary: '#f97316',
+            neutral: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              700: '#334155',
+              800: '#1e293b',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 4px 16px 0 rgba(0, 0, 0, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-neutral-100 font-sans text-neutral-800">
+  <div class="container mx-auto px-4 py-8 md:py-12">
+    <header class="text-center mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-primary-DEFAULT">Admin Panel</h1>
+      <p class="text-neutral-700">Manage your products and generate QR codes.</p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- QR Code Generator -->
+      <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <h2 class="text-2xl font-bold mb-6">Generate UPI QR Code</h2>
+        <div class="space-y-4">
+          <div>
+            <label for="upiIdInput" class="block font-medium mb-2">UPI ID</label>
+            <input type="text" id="upiIdInput" placeholder="yourname@upi" class="w-full border-neutral-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-DEFAULT transition">
+          </div>
+          <div>
+            <label for="payeeNameInput" class="block font-medium mb-2">Payee Name (Optional)</label>
+            <input type="text" id="payeeNameInput" placeholder="John Doe" class="w-full border-neutral-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-DEFAULT transition">
+          </div>
+          <div>
+            <label for="amountInput" class="block font-medium mb-2">Amount (Optional)</label>
+            <input type="number" id="amountInput" placeholder="100.00" class="w-full border-neutral-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-DEFAULT transition">
+          </div>
+          <div>
+            <label for="noteInput" class="block font-medium mb-2">Note (Optional)</label>
+            <input type="text" id="noteInput" placeholder="For Product X" class="w-full border-neutral-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-DEFAULT transition">
+          </div>
+          <button id="generateQRBtn" class="w-full bg-secondary hover:bg-opacity-90 text-white font-bold py-3 rounded-lg shadow-lg transition-transform transform hover:scale-105">Generate QR Code</button>
+        </div>
+        <div id="qrResult" class="mt-6 flex justify-center"></div>
+      </div>
+
+      <!-- Product Upload Form -->
+      <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <h2 class="text-2xl font-bold mb-6">Upload New Product</h2>
+        <form id="productForm" class="space-y-4">
+          <div>
+            <label for="productImage" class="block font-medium mb-2">Product Image</label>
+            <input type="file" id="productImage" accept="image/*" required class="w-full text-sm text-neutral-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary-DEFAULT file:text-white hover:file:bg-primary-hover">
+          </div>
+          <div>
+            <label for="productName" class="block font-medium mb-2">Product Name</label>
+            <input type="text" id="productName" required class="w-full border-neutral-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-DEFAULT transition">
+          </div>
+          <div>
+            <label for="productPrice" class="block font-medium mb-2">Price (INR)</label>
+            <input type="number" id="productPrice" required class="w-full border-neutral-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-DEFAULT transition">
+          </div>
+          <div>
+            <label for="productDesc" class="block font-medium mb-2">Description</label>
+            <textarea id="productDesc" rows="4" required class="w-full border-neutral-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-DEFAULT transition"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-primary-DEFAULT hover:bg-primary-hover text-white font-bold py-3 rounded-lg shadow-lg transition-transform transform hover:scale-105">Add Product</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Uploaded Products -->
+    <div class="mt-12">
+      <h2 class="text-2xl font-bold text-center mb-8">Uploaded Products</h2>
+      <div id="productList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/qr-generator.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    document.getElementById('generateQRBtn').onclick = function() {
+      const upiId = document.getElementById('upiIdInput').value.trim();
+      const payeeName = document.getElementById('payeeNameInput').value.trim() || '';
+      const amount = document.getElementById('amountInput').value.trim() || '';
+      const note = document.getElementById('noteInput').value.trim() || '';
+      if (!upiId) {
+        alert('Please enter a UPI ID.');
+        return;
+      }
+      const qrResult = document.getElementById('qrResult');
+      qrResult.innerHTML = ''; // Clear previous QR code
+      generateUPIQR(upiId, payeeName, amount, note, 'qrResult');
+    };
+  </script>
+</body>
+</html>

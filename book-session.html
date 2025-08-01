@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book a Session – Pay ₹199 Advance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Book a session by paying ₹199 advance via UPI.">
+  <link rel="icon" href="images/favicon.ico" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-black text-white min-h-screen flex items-center justify-center">
+  <div class="bg-white/10 backdrop-blur-glass rounded-xl shadow-glow p-8 max-w-md w-full text-center">
+    <h1 class="text-2xl font-bold mb-4 text-glow">Trusted UPI Payment Gateway</h1>
+    <p class="mb-4">Pay <span class="text-glow font-bold">₹199</span> in advance to book your session. Choose your UPI app below or scan the QR code.</p>
+    <div class="flex flex-col gap-4 mb-6">
+      <a href="#" id="gpayBtn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded transition">Pay with Google Pay</a>
+      <a href="#" id="phonepeBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded transition">Pay with PhonePe</a>
+      <a href="#" id="paytmBtn" class="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-2 rounded transition">Pay with Paytm</a>
+      <a href="#" id="bhimBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 rounded transition">Pay with BHIM</a>
+    </div>
+    <div class="mb-4 flex flex-col items-center">
+      <div id="qrResult" class="mx-auto mb-2"></div>
+      <p class="text-xs text-gray-300 mt-2">Scan QR if UPI app does not open automatically.</p>
+    </div>
+    <form id="proofForm" class="bg-white/5 rounded-lg p-4 mb-4 flex flex-col items-center">
+      <label class="block font-semibold mb-2">Upload Payment Proof (screenshot or UPI ref. no.)</label>
+      <input type="file" id="proofImage" accept="image/*" class="mb-2" required />
+      <input type="text" id="txnId" placeholder="UPI Transaction ID (optional)" class="mb-2 px-2 py-1 rounded w-full max-w-xs text-black" />
+      <input type="email" id="userEmail" placeholder="Your Email (for confirmation)" class="mb-2 px-2 py-1 rounded w-full max-w-xs text-black" required />
+      <button type="submit" class="bg-glow text-black font-bold px-4 py-2 rounded hover:bg-blue-400 transition">Submit Proof</button>
+      <div id="proofMsg" class="text-xs text-green-400 mt-2"></div>
+    </form>
+    <p class="text-sm text-gray-400 mb-2">After payment, upload your proof here. Admin will verify and contact you by email.</p>
+    <a href="index.html" class="text-glow underline">Back to Home</a>
+  </div>
+  <script>
+    // Payment Proof Upload & Admin Notification (local demo only)
+    document.getElementById('proofForm').onsubmit = function(e) {
+      e.preventDefault();
+      const file = document.getElementById('proofImage').files[0];
+      const txnId = document.getElementById('txnId').value.trim();
+      const email = document.getElementById('userEmail').value.trim();
+      const msgDiv = document.getElementById('proofMsg');
+      if (!file || !email) {
+        msgDiv.textContent = 'Please upload an image and enter your email.';
+        msgDiv.className = 'text-xs text-red-400 mt-2';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        // Simulate admin notification by saving to localStorage (for demo)
+        const submissions = JSON.parse(localStorage.getItem('upi_proofs') || '[]');
+        submissions.push({
+          image: evt.target.result,
+          txnId,
+          email,
+          time: new Date().toISOString()
+        });
+        localStorage.setItem('upi_proofs', JSON.stringify(submissions));
+        msgDiv.textContent = 'Proof submitted! Admin will contact you soon.';
+        msgDiv.className = 'text-xs text-green-400 mt-2';
+        document.getElementById('proofForm').reset();
+        // Show support links after successful submission
+        const supportDiv = document.createElement('div');
+        supportDiv.className = 'mt-4 p-4 bg-white/10 rounded-lg';
+        supportDiv.innerHTML = `
+          <div class="mb-2 font-bold text-glow">Get Instant Support:</div>
+          <a href="https://wa.me/919257344748" target="_blank" class="inline-block bg-green-600 text-white px-4 py-2 rounded mr-2 mb-2 hover:bg-green-700">WhatsApp Support</a>
+          <a href="https://t.me/dynamicservices" target="_blank" class="inline-block bg-blue-600 text-white px-4 py-2 rounded mb-2 hover:bg-blue-700">Telegram Support</a>
+        `;
+        msgDiv.appendChild(supportDiv);
+      };
+      reader.readAsDataURL(file);
+    };
+    // Trusted UPI Gateway - Static UPI URL
+    const upiUrl = 'upi://pay?pa=gpay-11258200392@okbizaxis&mc=5411&pn=Google%20Pay%20Merchant&oobe=fos123&qrst=pk&tr=1258200392&cu=INR&ver=01&mode=01';
+    document.getElementById('gpayBtn').href = upiUrl;
+    document.getElementById('phonepeBtn').href = upiUrl;
+    document.getElementById('paytmBtn').href = upiUrl;
+    document.getElementById('bhimBtn').href = upiUrl;
+    // QR Generator
+    function loadQRCodeLib(cb) {
+      if (window.QRCode) return cb();
+      var script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+      script.onload = cb;
+      document.body.appendChild(script);
+    }
+    loadQRCodeLib(function() {
+      new QRCode(document.getElementById('qrResult'), {
+        text: upiUrl,
+        width: 160,
+        height: 160,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    });
+  </script>
+</body>
+</html>
